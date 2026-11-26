@@ -1,0 +1,4 @@
+cq: CQ-Z3
+question: Which animal is called a lion?
+kind: select
+expect: {rows: expected.tsv, match: substring}  # the historian's word only has to occur inside the label

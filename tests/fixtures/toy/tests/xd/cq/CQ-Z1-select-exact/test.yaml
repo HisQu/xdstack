@@ -1,0 +1,4 @@
+cq: CQ-Z1
+question: Which animals live in an enclosure?
+kind: select
+expect: {rows: expected.tsv, match: exact}   # every expected row and nothing else

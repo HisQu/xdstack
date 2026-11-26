@@ -1,0 +1,4 @@
+cq: CQ-Z2
+question: Name an animal that is kept in an enclosure.
+kind: select
+expect: {rows: expected.tsv, match: contains}   # the expected rows must be there; more is fine

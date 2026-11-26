@@ -1,0 +1,110 @@
+[
+ {
+  "id": "CQ-Z1",
+  "source": "toy",
+  "ref": "CQ-Z1",
+  "catalogue": "CQ-Z1",
+  "question": "Which animals live in an enclosure?",
+  "type": "VCQ",
+  "answer": "Leo, Tweety",
+  "sparql": null,
+  "group": null,
+  "tags": []
+ },
+ {
+  "id": "CQ-Z2",
+  "source": "toy",
+  "ref": "CQ-Z2",
+  "catalogue": "CQ-Z2",
+  "question": "Name an animal that is kept in an enclosure.",
+  "type": "VCQ",
+  "answer": "Leo",
+  "sparql": null,
+  "group": null,
+  "tags": []
+ },
+ {
+  "id": "CQ-Z3",
+  "source": "toy",
+  "ref": "CQ-Z3",
+  "catalogue": "CQ-Z3",
+  "question": "Which animal is called a lion?",
+  "type": "VCQ",
+  "answer": "Leo the Lion",
+  "sparql": null,
+  "group": null,
+  "tags": []
+ },
+ {
+  "id": "CQ-Z4",
+  "source": "toy",
+  "ref": "CQ-Z4",
+  "catalogue": "CQ-Z4",
+  "question": "Which animals live in the third pen?",
+  "type": "VCQ",
+  "answer": "none",
+  "sparql": null,
+  "group": null,
+  "tags": []
+ },
+ {
+  "id": "CQ-Z5",
+  "source": "toy",
+  "ref": "CQ-Z5",
+  "catalogue": "CQ-Z5",
+  "question": "Is a lion a mammal?",
+  "type": "RCQ",
+  "answer": "yes",
+  "sparql": null,
+  "group": null,
+  "tags": []
+ },
+ {
+  "id": "CQ-Z6",
+  "source": "toy",
+  "ref": "CQ-Z6",
+  "catalogue": "CQ-Z6",
+  "question": "Is a lion a bird?",
+  "type": "RCQ",
+  "answer": "no",
+  "sparql": null,
+  "group": null,
+  "tags": []
+ },
+ {
+  "id": "CQ-Z7",
+  "source": "toy",
+  "ref": "CQ-Z7",
+  "catalogue": "CQ-Z7",
+  "question": "What does a keeper do for an animal?",
+  "type": "SCQ",
+  "answer": "keeper, animal, feeding",
+  "sparql": null,
+  "group": null,
+  "tags": []
+ },
+ {
+  "id": "CQ-Z8",
+  "source": "toy",
+  "ref": "CQ-Z8",
+  "catalogue": "CQ-Z8",
+  "question": "Is a lion rigid, and does it carry identity?",
+  "type": "MpCQ",
+  "answer": "rigid, carries identity",
+  "sparql": null,
+  "group": null,
+  "tags": []
+ },
+ {
+  "id": "CQ-Z9",
+  "source": "toy",
+  "ref": "CQ-Z9",
+  "catalogue": "CQ-Z9",
+  "question": "Which animals eat meat?",
+  "type": "VCQ",
+  "answer": "Leo",
+  "sparql": null,
+  "group": null,
+  "tags": []
+ }
+]

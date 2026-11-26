@@ -41,8 +41,12 @@ Each tagger writes a TSV with the header `class rigidity identity unity dependen
 xd tags tagger_A.tsv tagger_B.tsv --a-name sonnet --b-name haiku --disputes ontoclean-disputes.md
 ```
 
-- Both agree → write the tag with both rationales, `xd:taggedBy "panel: <models>, agreed"`.
-- They disagree → do not pick. Write a question for the human with the class, its definition, and each tagger's value and counterexample side by side. Leave the class untagged until answered.
+- Both agree → `xd tags` writes the tag with both rationales, `xd:taggedBy "panel: <models>, agreed"`.
+- Both credit the class with identity but split "supplies" vs "carries" → settled by definition, not vote: under a superclass with identity the class carries it, otherwise it supplies its own. `xd tags` applies this rule and says so in the rationale.
+- Other disagreements → one reconciliation round. Each tagger, in a fresh subagent, sees only the disputed classes with both values and both evidence sentences, and keeps or changes each value (`kept:`/`changed:` in the evidence). Re-merge with `--a2`/`--b2`. A tagger that changes almost everything, or nothing, was not reading the other side: say so.
+- Still disputed after that → do not pick. The disputes file is the question list for the human: class, definition, each side's value and counterexample. Leave the class untagged until answered.
+
+**Calibrate the taggers.** A weak model as a tagger turns the disputes file into noise. Before trusting a new pairing on a big ontology, tag ten classes with known answers (Guarino and Welty's own examples: Person, Student, Food, Apple, Red, Organization) and drop a tagger that misses the information-object rule or tags every subclass as supplying identity.
 - An MpCQ answer from a requester outranks both taggers: tag accordingly and cite the CQ.
 
 ## 3. Check

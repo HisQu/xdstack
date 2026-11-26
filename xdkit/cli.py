@@ -47,7 +47,7 @@ def cmd_verify(cfg, args) -> int:
     asserted = graph.asserted(cfg)
     need_inferred = not args.no_reason
     inf = graph.inferred(cfg) if need_inferred else graph.Reasoned(None, True, "skipped (--no-reason)")
-    runner = cqtest.Runner(cfg, asserted, inf.graph, inf.message, ns)
+    runner = cqtest.Runner(cfg, asserted, inf.graph, inf.message, ns, reason=need_inferred)
     results = [runner.run(s) for s in specs]
     tbox = graph.tbox(cfg)
     hier = inf.graph if inf.graph is not None else tbox
@@ -97,14 +97,18 @@ def cmd_new(cfg, args) -> int:
     if rec is None:
         raise SystemExit(f"{args.cq} is not in {cfg.snapshot} (run xd pull)")
     kind = args.kind or {"SCQ": "scope", "MpCQ": "metaproperty", "FCQ": "ask", "RCQ": "ask"}.get(rec.get("type"), "select")
-    d = cfg.cq_dir / (args.id or rec["id"])
+    d = (cfg.provoke_dir if kind == "inconsistent" else cfg.cq_dir) / (args.id or rec["id"])
     if d.exists():
         raise SystemExit(f"{d} exists")
     d.mkdir(parents=True)
     spec = {"cq": rec["id"], "question": rec["question"], "kind": kind, "reasoning": "asserted",
             "provenance": f"example answer from {rec['source']}: {rec.get('answer') or '(none)'}"}
     spec["expect"] = {"select": {"rows": "expected.tsv", "match": "exact"}, "ask": {"ask": True},
-                      "scope": {"terms": {}}, "metaproperty": {"class": "", "rigidity": ""}}[kind]
+                      "scope": {"terms": {}}, "metaproperty": {"class": "", "rigidity": ""},
+                      "inconsistent": {"inconsistent": True}}[kind]
+    if kind == "inconsistent":
+        spec["data"] = ["data.ttl"]
+        (d / "data.ttl").write_text("# the smallest data the ontology must reject\n", encoding="utf-8")
     (d / "test.yaml").write_text(yaml.safe_dump(spec, allow_unicode=True, sort_keys=False), encoding="utf-8")
     if kind in ("select", "ask"):
         (d / "query.rq").write_text(f"# {rec['id']}: {rec['question']}\n", encoding="utf-8")
@@ -151,6 +155,7 @@ def cmd_query(cfg, args) -> int:
 
 def cmd_log(cfg, args) -> int:
     import datetime
+    cfg.tests_root.mkdir(parents=True, exist_ok=True)
     log = cfg.tests_root / "design-log.tsv"
     new = not log.exists()
     clean = lambda s: " ".join((s or "").split())
@@ -163,7 +168,8 @@ def cmd_log(cfg, args) -> int:
 
 
 def cmd_tags(cfg, args) -> int:
-    agreed, disputes = ontoclean.merge(cfg, args.a, args.b, args.a_name, args.b_name, _ns(cfg))
+    agreed, disputes = ontoclean.merge(cfg, args.a, args.b, args.a_name, args.b_name, _ns(cfg), graph.tbox(cfg),
+                                       args.a2, args.b2)
     print(f"{agreed} classes tagged in {cfg.ontoclean_file.relative_to(cfg.root)}; {len(disputes)} disagreements")
     if disputes:
         Path(args.disputes).write_text("# OntoClean disagreements for a human decision\n\n" + "\n".join(disputes), encoding="utf-8")
@@ -193,7 +199,7 @@ def main(argv=None) -> int:
     v = sub.add_parser("verify", help="reason, run every test, OntoClean, pitfalls, coverage")
     v.add_argument("--json", action="store_true")
     v.add_argument("--md", help="also write the markdown report to this file")
-    v.add_argument("--no-reason", action="store_true", help="skip ROBOT; tests with reasoning: inferred error out")
+    v.add_argument("--no-reason", action="store_true", help="skip ROBOT: inferred tests error out, provocation tests are blocked")
     v.add_argument("--only", nargs="*", help="test or CQ ids")
     p = sub.add_parser("pull", help="refresh the CQ snapshot from the configured sources")
     p.add_argument("--source", nargs="*")
@@ -220,6 +226,8 @@ def main(argv=None) -> int:
     t.add_argument("--a-name", default="A")
     t.add_argument("--b-name", default="B")
     t.add_argument("--disputes", default="ontoclean-disputes.md")
+    t.add_argument("--a2", help="tagger A's reconciliation-round TSV (replaces its rows)")
+    t.add_argument("--b2", help="tagger B's reconciliation-round TSV (replaces its rows)")
     g = sub.add_parser("log", help="append a decision to the design log")
     g.add_argument("what")
     g.add_argument("--why", required=True)

@@ -110,8 +110,10 @@ def _blocked(spec: Spec, cfg: Config) -> str | None:
 
 
 class Runner:
-    def __init__(self, cfg: Config, asserted: Graph, inferred: Graph | None, inferred_msg: str, ns: dict):
+    def __init__(self, cfg: Config, asserted: Graph, inferred: Graph | None, inferred_msg: str, ns: dict,
+                 reason: bool = True):
         self.cfg, self.asserted, self.inferred, self.inferred_msg, self.ns = cfg, asserted, inferred, inferred_msg, ns
+        self.reason = reason
         self._tags = None
 
     def graph_for(self, spec: Spec) -> Graph | None:
@@ -119,7 +121,10 @@ class Runner:
 
     def run(self, spec: Spec, graph: Graph | None = None) -> Result:
         r = Result(spec.id, spec.kind, spec.cq, "pass")
-        if why := _blocked(spec, self.cfg):
+        why = _blocked(spec, self.cfg)
+        if not why and spec.kind == "inconsistent" and not self.reason:
+            why = "reasoning skipped (--no-reason)"
+        if why:
             r.status, r.detail = "blocked", why
             return r
         try:

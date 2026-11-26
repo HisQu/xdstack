@@ -1,0 +1,8 @@
+cq: CQ-Z7
+question: What does a keeper do for an animal?
+kind: scope
+expect:
+  terms:
+    keeper: zoo:Keeper
+    animal: zoo:Animal
+    feeding: null                             # a gap: the requester's word has no term yet -> fails

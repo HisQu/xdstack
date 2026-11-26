@@ -1,0 +1,4 @@
+cq: CQ-Z4
+question: Which animals live in the third pen?
+kind: select
+expect: {rows: expected.tsv, match: exact}   # a header and no rows means "expected empty"

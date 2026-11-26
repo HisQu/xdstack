@@ -1,0 +1,22 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix zoo:  <https://example.org/zoo#> .
+
+<https://example.org/zoo> a owl:Ontology ; rdfs:label "Zoo"@en .
+
+zoo:Animal a owl:Class ; rdfs:label "animal"@en .
+zoo:Mammal a owl:Class ; rdfs:label "mammal"@en ;
+    rdfs:subClassOf zoo:Animal ; owl:disjointWith zoo:Bird .   # disjointness stated in both directions
+zoo:Bird a owl:Class ; rdfs:label "bird"@en ;
+    rdfs:subClassOf zoo:Animal ; owl:disjointWith zoo:Mammal .
+zoo:Lion a owl:Class ; rdfs:label "lion"@en ; rdfs:subClassOf zoo:Mammal .
+
+zoo:Keeper a owl:Class ; rdfs:label "keeper"@en .
+zoo:Enclosure a owl:Class ; rdfs:label "enclosure"@en .
+zoo:Pen a owl:Class ; rdfs:label "enclosure"@en ;              # duplicate label (P05)
+    rdfs:subClassOf zoo:Enclosure .
+zoo:Habitat a owl:Class .                                      # no label (P02)
+
+zoo:livesIn a owl:ObjectProperty ; rdfs:label "lives in"@en ;
+    rdfs:domain zoo:Animal ; rdfs:range zoo:Enclosure .
+zoo:caresFor a owl:ObjectProperty ; rdfs:label "cares for"@en . # no domain, no range (P04)

@@ -1,0 +1,4 @@
+cq: CQ-Z6
+question: Is a lion a bird?
+kind: ask
+expect: {ask: false}                          # negative test: nothing unintended follows

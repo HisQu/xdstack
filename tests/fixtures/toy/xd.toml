@@ -1,0 +1,14 @@
+# A tiny XD project: one ontology module, one fixture file, one test of each kind.
+[ontology]
+modules = ["ontology/zoo.ttl"]
+namespaces = ["https://example.org/zoo#"]   # terms in these namespaces are "ours" and get judged
+
+[fixtures]
+files = ["fixtures/animals.ttl"]
+
+[tests]
+root = "tests/xd"
+
+[prefixes]                                    # usable in queries, expected.tsv and test.yaml
+zoo = "https://example.org/zoo#"
+zd  = "https://example.org/zoo/data#"

@@ -107,16 +107,25 @@ def read_tagger(path) -> dict[str, dict[str, str]]:
         return {r["class"].strip(): {k: (v or "").strip() for k, v in r.items()} for r in csv.DictReader(fh, delimiter="\t")}
 
 
-def merge(cfg: Config, a_path, b_path, a_name: str, b_name: str, ns: dict) -> tuple[int, list[str]]:
+def merge(cfg: Config, a_path, b_path, a_name: str, b_name: str, ns: dict,
+          hier: Graph | None = None, a2=None, b2=None) -> tuple[int, list[str]]:
     """Write the tags both taggers agree on to ontoclean.ttl; return the disagreements.
 
     Agreement means equal rigidity, identity and dependence. Unity and the
     stereotype are written only when both taggers gave the same value. Existing
     tags in ontoclean.ttl are kept: a human decision outranks the panel.
+
+    One disagreement is settled by definition, not by vote: when both taggers
+    say a class has identity but split between "supplies" and "carries", the
+    hierarchy decides. A class under a superclass both taggers credit with
+    identity carries it; a class with no such superclass supplies its own.
     """
     from rdflib import Literal
     from .sparql import expand
     a, b = read_tagger(a_path), read_tagger(b_path)
+    for tags, overlay in ((a, a2), (b, b2)):  # reconciliation rounds replace whole rows
+        if overlay:
+            tags.update(read_tagger(overlay))
     g = Graph()
     if cfg.ontoclean_file.exists():
         g.parse(cfg.ontoclean_file, format="turtle")
@@ -125,11 +134,17 @@ def merge(cfg: Config, a_path, b_path, a_name: str, b_name: str, ns: dict) -> tu
     for p, base in ns.items():
         g.bind(p, base)
     agreed, disputes = 0, []
+    has_identity = {c for c in a.keys() & b.keys()
+                    if a[c].get("identity") in ("supplies", "carries") and b[c].get("identity") in ("supplies", "carries")}
     for cls in sorted(a.keys() & b.keys()):
         iri = URIRef(expand(cls, ns))
         if (iri, None, None) in g:
             continue
-        ta, tb = a[cls], b[cls]
+        ta, tb = dict(a[cls]), dict(b[cls])
+        if cls in has_identity and ta["identity"] != tb["identity"] and hier is not None:
+            ups = {compact(u, ns) for u in supers(hier, iri)}
+            ta["identity"] = tb["identity"] = "carries" if ups & has_identity else "supplies"
+            ta["evidence"] += " [identity settled by hierarchy rule]"
         diff = [k for k in COMPARED if ta.get(k) != tb.get(k)]
         if diff:
             disputes.append(f"### {cls}\n" + "\n".join(

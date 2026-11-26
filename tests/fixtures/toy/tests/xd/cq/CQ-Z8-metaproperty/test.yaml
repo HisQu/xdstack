@@ -1,0 +1,4 @@
+cq: CQ-Z8
+question: Is a lion rigid, and does it carry identity?
+kind: metaproperty
+expect: {class: "zoo:Lion", rigidity: rigid, identity: carries}

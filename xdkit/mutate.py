@@ -38,9 +38,24 @@ class Mutant:
     killed_by: list[str]
 
 
+SYMMETRIC = {OWL.disjointWith, OWL.inverseOf, OWL.equivalentClass}
+
+
+def _both_ways(t: tuple) -> list[tuple]:
+    """A symmetric axiom stated in both directions is one axiom: drop both, or the
+    mutant is equivalent to the original and survives for no reason."""
+    s, p, o = t
+    return [t, (o, p, s)] if p in SYMMETRIC and isinstance(o, URIRef) else [t]
+
+
 def candidates(cfg: Config, tbox: Graph, ns: dict) -> list[tuple[str, tuple]]:
-    out = []
+    out, seen = [], set()
     for s, p, o in tbox:
+        if p in SYMMETRIC and isinstance(o, URIRef):
+            key = (p, frozenset((s, o)))
+            if key in seen:
+                continue
+            seen.add(key)
         if not (isinstance(s, URIRef) and cfg.own(str(s))):
             continue
         if p in OPERATORS and (p == OWL.propertyChainAxiom or isinstance(o, URIRef)):
@@ -75,7 +90,7 @@ def run(cfg: Config, runner: Runner, specs: list[Spec], tbox: Graph, ns: dict,
     for op, t in cands:
         killed = []
         # blank nodes differ between separate parses, so match a chain by subject and predicate
-        removed = list(g.triples(t if isinstance(t[2], URIRef) else (t[0], t[1], None)))
+        removed = [r for x in _both_ways(t) for r in g.triples(x if isinstance(x[2], URIRef) else (x[0], x[1], None))]
         for r in removed:
             g.remove(r)
         try:
@@ -83,7 +98,7 @@ def run(cfg: Config, runner: Runner, specs: list[Spec], tbox: Graph, ns: dict,
             if inferred or provoke:
                 mt = Graph()
                 for triple in tbox:
-                    if triple != t and not (triple[1] == OWL.imports and triple[2] in ontology_iris):
+                    if triple not in _both_ways(t) and not (triple[1] == OWL.imports and triple[2] in ontology_iris):
                         mt.add(triple)
                 with tempfile.TemporaryDirectory() as tmp:
                     src = Path(tmp) / "mutant.ttl"

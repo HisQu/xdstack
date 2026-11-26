@@ -1,0 +1,4 @@
+cq: CQ-Z5
+question: Is a lion a mammal?
+kind: ask
+expect: {ask: true}

@@ -1,0 +1,11 @@
+@prefix xd:   <https://w3id.org/xdstack#> .
+@prefix gufo: <http://purl.org/nemo/gufo#> .
+@prefix zoo:  <https://example.org/zoo#> .
+
+zoo:Animal    xd:rigidity xd:Rigid ; xd:identity xd:SuppliesIdentity .
+zoo:Mammal    xd:rigidity xd:Rigid ; xd:identity xd:CarriesIdentity .
+zoo:Bird      xd:rigidity xd:Rigid ; xd:identity xd:CarriesIdentity .
+zoo:Lion      xd:rigidity xd:Rigid ; xd:identity xd:CarriesIdentity .
+zoo:Keeper    xd:stereotype gufo:Role .          # a role: anti-rigid, carries identity, dependent
+zoo:Enclosure xd:rigidity xd:Rigid ; xd:identity xd:SuppliesIdentity .
+zoo:Pen       xd:rigidity xd:Rigid ; xd:identity xd:CarriesIdentity .

@@ -1,0 +1,2 @@
+PREFIX zoo: <https://example.org/zoo#>
+SELECT ?animal WHERE { ?animal zoo:livesIn ?pen }

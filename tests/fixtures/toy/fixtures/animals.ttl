@@ -1,0 +1,9 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix zoo:  <https://example.org/zoo#> .
+@prefix zd:   <https://example.org/zoo/data#> .
+
+zd:leo    a zoo:Lion   ; rdfs:label "Leo the Lion"@en ; zoo:livesIn zd:pen1 .
+zd:tweety a zoo:Bird   ; rdfs:label "Tweety"@en      ; zoo:livesIn zd:pen2 .
+zd:ann    a zoo:Keeper ; rdfs:label "Ann"@en         ; zoo:caresFor zd:leo .
+zd:pen1 a zoo:Pen .
+zd:pen2 a zoo:Pen .
