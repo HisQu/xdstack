@@ -12,6 +12,7 @@ A modelling issue is a set of failing tests that share one missing piece of the 
 1. Name the issue and list its tests (ids, current status). Every candidate must turn these green without turning any other test red.
 2. Freeze: `xd freeze on`. Record the baseline: `xd verify --md /tmp/xd-before.md`.
 3. Collect patterns that fit: the project's own recurring patterns first (read the modules for them: e.g. a factoid/attestation/evidence-set chain), then content ontology design patterns (n-ary relation, situation, participation, role, time-indexed situation, part-of, information realization), then reusable vocabularies the project already imports. Reuse beats minting.
+   If the issue touches a concept from a reference resource (`<tests root>/resources/*/concepts.tsv`, see xd-reengineer), that sheet is a source too: one candidate is built from it, the others from patterns.
 4. Fix the rubric, all measured by commands:
    - tests of the issue: pass count (`xd verify --only <ids>`)
    - regressions: tests that passed before and fail now (must be 0)
@@ -23,7 +24,7 @@ A modelling issue is a set of failing tests that share one missing piece of the 
 
 ## 2. Candidates
 
-Two or three candidates, each from a **different pattern**, not variations of one. Run them one after another in separate git worktrees (or copies of the modules), each by a fresh subagent on a large model, briefed with: the issue, the tests, the fixtures, the chosen pattern, the rubric, and the rule that tests are frozen. A candidate changes modules and fixtures (the fixtures must express the test's evidence in the new model) and writes a short rationale naming what it rejected.
+Two or three candidates, each from a **different pattern** (or one from a reference-resource sheet), not variations of one. Run them one after another in separate git worktrees (or copies of the modules), each by a fresh subagent on a large model, briefed with: the issue, the tests, the fixtures, the chosen pattern, the rubric, and the rule that tests are frozen. A candidate changes modules and fixtures (the fixtures must express the test's evidence in the new model) and writes a short rationale naming what it rejected.
 
 ## 3. Score
 

@@ -23,6 +23,10 @@ xd mutate --reason --limit 30   # slow: re-reasons each sampled mutant
 
 A surviving mutant is an axiom no test needs. For each survivor in the new module decide one of: add the test that needs it (which CQ motivates the axiom?), delete the axiom, or record why it stays (e.g. it serves a consumer outside the tests, such as an extraction prompt). Report the killed/total ratio before and after.
 
+## 2b. Mappings to reference resources
+
+For each own term adopted or adapted from a reference resource, add the SKOS mapping to `resources/<name>/mappings.ttl` with a note on any departure (xd-reengineer). Check that every mapping target exists in the pinned version of the resource (SHA-256 in `source.md`) and every departure has a note. No reasoner or mutation run sees these; this check is the only one.
+
 ## 3. Blast radius
 
 What else reads the changed terms?

@@ -11,6 +11,7 @@ XD (Presutti, Blomqvist et al.) turns requirement stories into competency questi
 | `skills/xd` | the runner: non-negotiables, CQ-type routing, the loop, which skill does which step |
 | `skills/xd-setup` | put a repository under XD: `xd.toml`, sources, baseline |
 | `skills/xd-intake` | pull, lint, route and split CQs; questions for requesters |
+| `skills/xd-reengineer` | reuse a reference resource (taxonomy, other ontology): concept sheets, branch decisions, SKOS mappings |
 | `skills/xd-test` | CQ → test, expectation first, blind round-trip check |
 | `skills/xd-model` | one modelling issue → competing pattern-based candidates → pick and graft |
 | `skills/xd-ontoclean` | two-tagger panel, counterexamples, mechanical constraint check |

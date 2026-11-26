@@ -38,13 +38,14 @@ Details and examples: [references/cq-types.md](references/cq-types.md). File for
 |---|---|---|
 | 0. Set up a project once | [xd-setup](../xd-setup/SKILL.md) | `xd.toml`, first `xd pull`, first report |
 | 1. Requirements in | [xd-intake](../xd-intake/SKILL.md) | snapshot, lint findings, routed and split CQs, questions for requesters |
+| 1b. Reference resources in (once per resource) | [xd-reengineer](../xd-reengineer/SKILL.md) | concept sheets, branch decisions with the resource's authors, questions |
 | 2. CQ → test, red first | [xd-test](../xd-test/SKILL.md) | one test directory per CQ, failing or blocked for the right reason |
 | 3. Modelling issue → module | [xd-model](../xd-model/SKILL.md) | candidate models from patterns, the chosen one, design-log entry |
 | 4. Meta-properties | [xd-ontoclean](../xd-ontoclean/SKILL.md) | tags with rationale, zero violations or a decision per violation |
 | 5. Attack it | [xd-provoke](../xd-provoke/SKILL.md) | error-provocation and negative tests that survived a run |
 | 6. Integrate and release | [xd-integrate](../xd-integrate/SKILL.md) | green `xd verify`, mutation report, version bump, status per CQ |
 
-Small changes may skip steps 3–5, never 2 and 6. A "small change" still starts with the test that shows the need.
+Small changes may skip steps 3–5, never 2 and 6. Step 1b runs when a project reuses a reference resource (a domain taxonomy, another ontology); it is NeOn's re-engineering scenario folded into the loop, and its sheets feed steps 3 and 6. A "small change" still starts with the test that shows the need.
 
 ## Commands
 

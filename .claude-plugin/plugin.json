@@ -1,6 +1,6 @@
 {
   "name": "xdstack",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "eXtreme Design for OWL ontologies: competency questions from the CQ Manager become executable tests, modules are designed against them, OntoClean and pitfalls are checked mechanically, and every claim is backed by an xd run.",
   "author": { "name": "Daniel Motz" },
   "license": "MIT",
