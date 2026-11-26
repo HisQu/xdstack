@@ -1,0 +1,7 @@
+{
+  "name": "xdstack",
+  "owner": { "name": "Daniel Motz" },
+  "plugins": [
+    { "name": "xdstack", "source": "./", "description": "eXtreme Design skills and the xd CLI for OWL ontologies" }
+  ]
+}
