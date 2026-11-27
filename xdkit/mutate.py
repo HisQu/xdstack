@@ -36,6 +36,7 @@ class Mutant:
     triple: tuple
     label: str
     killed_by: list[str]
+    error: str = ""
 
 
 SYMMETRIC = {OWL.disjointWith, OWL.inverseOf, OWL.equivalentClass}
@@ -71,6 +72,11 @@ def _label(op, t, ns):
     return f"{op}: {compact(s, ns)} {compact(p, ns)} {obj}"
 
 
+def _inconsistent(msg: str) -> bool:
+    m = (msg or "").lower()
+    return "inconsistent" in m or "unsatisfiable" in m
+
+
 def run(cfg: Config, runner: Runner, specs: list[Spec], tbox: Graph, ns: dict,
         reason: bool = False, limit: int | None = None, seed: int = 0,
         ops: list[str] | None = None) -> tuple[list[Mutant], dict]:
@@ -89,6 +95,7 @@ def run(cfg: Config, runner: Runner, specs: list[Spec], tbox: Graph, ns: dict,
     g = runner.asserted
     for op, t in cands:
         killed = []
+        error = ""
         # blank nodes differ between separate parses, so match a chain by subject and predicate
         removed = [r for x in _both_ways(t) for r in g.triples(x if isinstance(x[2], URIRef) else (x[0], x[1], None))]
         for r in removed:
@@ -104,13 +111,20 @@ def run(cfg: Config, runner: Runner, specs: list[Spec], tbox: Graph, ns: dict,
                     src = Path(tmp) / "mutant.ttl"
                     mt.serialize(src, format="turtle")
                     for s in provoke:  # the mutant must still reject what the original rejects
-                        ok, _ = robot(cfg, [src, *s.data], Path(tmp) / f"{s.id}.owl", generators="SubClass ClassAssertion")
+                        ok, msg = robot(cfg, [src, *s.data], Path(tmp) / f"{s.id}.owl", generators="SubClass ClassAssertion")
+                        if not ok and not _inconsistent(msg):
+                            error = error or (msg.splitlines()[-1] if msg else "ROBOT failed")
+                            continue
                         if ok == bool(s.expect.get("inconsistent", True)):
                             killed.append(s.id)
                     if inferred:
                         dst = Path(tmp) / "mutant.owl"
-                        ok, _ = robot(cfg, [src, *data], dst)
-                        if not ok:
+                        ok, msg = robot(cfg, [src, *data], dst)
+                        if not ok and not _inconsistent(msg):
+                            # a ROBOT failure that is not an inconsistency (e.g. an import that
+                            # could not be fetched) says nothing about the mutant: no kill
+                            error = error or (msg.splitlines()[-1] if msg else "ROBOT failed")
+                        elif not ok:
                             killed.append("(reasoner: mutant inconsistent)")
                         else:
                             ig = Graph().parse(dst, format="xml")
@@ -120,7 +134,8 @@ def run(cfg: Config, runner: Runner, specs: list[Spec], tbox: Graph, ns: dict,
         finally:
             for r in removed:
                 g.add(r)
-        out.append(Mutant(op, t, _label(op, t, ns), killed))
+        out.append(Mutant(op, t, _label(op, t, ns), [] if error else killed, error))
     stats = {"mutants": len(out), "killed": sum(1 for m in out if m.killed_by),
+             "errors": sum(1 for m in out if m.error),
              "tests_used": len(fast) + len(inferred) + len(provoke), "reasoning": reason}
     return out, stats

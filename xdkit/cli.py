@@ -125,13 +125,14 @@ def cmd_mutate(cfg, args) -> int:
     runner = cqtest.Runner(cfg, graph.asserted(cfg), inf.graph, inf.message, ns)
     muts, stats = mutate.run(cfg, runner, specs, graph.tbox(cfg), ns, args.reason, args.limit, args.seed, args.op)
     if args.json:
-        print(json.dumps({"stats": stats, "mutants": [{"mutant": m.label, "killed_by": m.killed_by} for m in muts]},
+        print(json.dumps({"stats": stats, "mutants": [{"mutant": m.label, "killed_by": m.killed_by, "error": m.error} for m in muts]},
                          ensure_ascii=False, indent=1))
         return 0
     print(f"{stats['killed']}/{stats['mutants']} mutants killed by {stats['tests_used']} passing tests "
           f"({'with' if stats['reasoning'] else 'without'} reasoning)\n")
     for m in muts:
-        print(("KILLED   " if m.killed_by else "SURVIVED ") + m.label + (f"  ← {', '.join(m.killed_by)}" if m.killed_by else ""))
+        print(("ERROR    " if m.error else "KILLED   " if m.killed_by else "SURVIVED ") + m.label
+              + (f"  ← {', '.join(m.killed_by)}" if m.killed_by else "") + (f"  ({m.error})" if m.error else ""))
     return 0
 
 
