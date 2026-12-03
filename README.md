@@ -63,3 +63,7 @@ See `skills/xd/references/` for the CQ types and the test file format.
 ```bash
 uv run --extra dev pytest
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).

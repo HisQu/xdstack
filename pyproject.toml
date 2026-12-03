@@ -3,6 +3,8 @@ name = "xdkit"
 version = "0.1.0"
 description = "eXtreme Design toolkit: competency-question tests, OntoClean checks, pitfall scans and mutation testing for OWL ontologies"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = ["rdflib>=7.0", "pyyaml>=6.0"]
 
 [project.optional-dependencies]
